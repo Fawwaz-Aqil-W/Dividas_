@@ -1,6 +1,29 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
+@section('styles')
+<style>
+    .notification {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-left: 5px solid #007bff;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: .25rem;
+    }
+    .notification .icon {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        color: #007bff;
+    }
+    .notification .message {
+        margin-bottom: 0.5rem;
+    }
+    .notification .detail-link {
+        font-weight: bold;
+    }
+</style>
+@endsection
 
 @section('content')
 <h2 class="mb-4">Ringkasan</h2>

@@ -15,6 +15,9 @@ use App\Http\Controllers\Admin\AdminPeminjamanController;
 use App\Http\Controllers\Admin\AdminLaporanController;
 use App\Http\Controllers\Admin\AdminRekberController;
 use App\Http\Controllers\RekberController;
+use App\Http\Controllers\Admin\AdminCicilanController;
+
+
 
 
 /*
@@ -49,6 +52,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('peminjaman', AdminPeminjamanController::class)->except(['show', 'create', 'store', 'edit', 'update', 'destroy']);
     Route::resource('rekber', AdminRekberController::class)->only(['index']);
     Route::post('/rekber/{id}/verify-payment', [AdminRekberController::class, 'verifyPayment'])->name('rekber.verifyPayment');
+    Route::post('/rekber/{id}/send-notification', [AdminRekberController::class, 'sendNotification'])->name('rekber.sendNotification');
     Route::get('laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
     Route::post('laporan/export', [AdminLaporanController::class, 'export'])->name('laporan.export');
     Route::get('/peminjaman', [AdminPeminjamanController::class, 'index'])->name('peminjaman.index');
@@ -60,6 +64,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/peminjaman/{id}/send-message', [AdminPeminjamanController::class, 'sendMessage'])->name('peminjaman.sendMessage');
     Route::post('/peminjaman/{id}/cancel', [AdminPeminjamanController::class, 'cancel'])->name('peminjaman.cancel');
     Route::get('/helpdesk', function() {return view('admin.helpdesk');})->name('helpdesk');
+    Route::get('/cicilan', [AdminCicilanController::class, 'index'])->name('cicilan.index');
+    Route::post('/cicilan/{id}/approve', [AdminCicilanController::class, 'approve'])->name('cicilan.approve');
+    Route::post('/cicilan/{id}/reject', [AdminCicilanController::class, 'reject'])->name('cicilan.reject');
+    Route::post('/notifikasi/{notifId}/reply', [AdminDashboardController::class, 'replyToNotification'])->name('notifikasi.reply');
+    Route::get('/notifikasi', [AdminDashboardController::class, 'notifikasiIndex'])->name('notifikasi.index');
 });
 Route::middleware(['auth'])->group(function () {
     // Basic routes

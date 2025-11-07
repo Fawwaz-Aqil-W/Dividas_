@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const tenor = parseInt(tenorInput.value) || 1;
 
         // Hitung fee
-        const fee = jumlah > 200000 ? jumlah * 0.05/tenor*3 : 10000;
+        const fee = jumlah > 200000 ? 10000+(jumlah * 0.05/tenor*3) : 10000;
         document.getElementById('fee_display').value = `Rp ${formatNumber(Math.round(fee))}`;
 
         // Hitung angsuran

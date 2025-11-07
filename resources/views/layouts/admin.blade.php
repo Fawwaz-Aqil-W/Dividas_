@@ -45,10 +45,22 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link text-decoration-none {{ Request::is('admin/cicilan*') ? 'active' : '' }}"
+                            href="{{ route('admin.cicilan.index') }}">
+                                <i class="fas fa-money-bill-wave"></i> Kelola Cicilan
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             {{-- Pastikan route admin.rekber.index sudah dibuat --}}
                             <a class="nav-link text-decoration-none {{ Request::is('admin/rekber*') ? 'active' : '' }}"
                             href="{{ route('admin.rekber.index') }}">
                                 <i class="fas fa-exchange-alt"></i> Kelola Rekber
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-decoration-none {{ Request::is('admin/notifikasi*') ? 'active' : '' }}"
+                            href="{{ route('admin.notifikasi.index') }}">
+                                <i class="fas fa-bell"></i> Notifikasi
                             </a>
                         </li>
                         <li class="nav-item">
@@ -70,6 +82,12 @@
                                     <i class="fas fa-sign-out-alt"></i> Logout
                                 </button>
                             </form>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-decoration-none {{ Request::is('admin/helpdesk') ? 'active' : '' }}" 
+                               href="{{ route('home') }}">
+                                <i class="fas fa-home"></i> Home
+                            </a>
                         </li>
                     </ul>
                 </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Pinjem;
+use App\Models\Notifikasi;
 use App\Models\Rekber;
 use App\Models\Cicilan;
 use Illuminate\Http\Request;
@@ -67,4 +68,50 @@ class AdminDashboardController extends Controller
         };
     }
 
+    /**
+     * Menampilkan halaman notifikasi khusus untuk admin.
+     */
+    public function notifikasiIndex()
+    {
+        $adminId = auth()->id();
+        $notifikasis = Notifikasi::where('user_id', $adminId)
+                                 ->latest()
+                                 ->paginate(15); // Gunakan paginasi
+
+        // Tandai semua notifikasi yang belum dibaca sebagai sudah dibaca
+        Notifikasi::where('user_id', $adminId)->where('is_read', false)->update(['is_read' => true]);
+
+        return view('admin.notifikasi.index', compact('notifikasis'));
+    }
+
+    /**
+     * Admin membalas notifikasi dari user.
+     */
+    public function replyToNotification(Request $request, $notifId)
+    {
+        $request->validate([
+            'pesan_balasan' => 'required|string|max:1000',
+        ]);
+
+        $originalNotif = Notifikasi::findOrFail($notifId);
+
+        // Dapatkan ID pengirim asli dari notifikasi
+        $recipientId = $originalNotif->data_notif['sender_id'] ?? null;
+
+        if (!$recipientId) {
+            return back()->with('error', 'Tidak dapat menemukan pengirim asli notifikasi.');
+        }
+
+        // Buat notifikasi balasan untuk pengirim asli
+        Notifikasi::create([
+            'user_id' => $recipientId,
+            'pesan' => "Balasan dari Admin: " . $request->pesan_balasan,
+            'data_notif' => ['original_notif_id' => $originalNotif->id],
+        ]);
+
+        // Tandai notifikasi asli sebagai sudah dibaca/ditangani
+        $originalNotif->update(['is_read' => true]);
+
+        return back()->with('success', 'Balasan berhasil dikirim.');
+    }
 }

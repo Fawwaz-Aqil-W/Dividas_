@@ -53,6 +53,7 @@
                                     <th>Jumlah</th>
                                     <th>Fee</th>
                                     <th>Tenor / Angsuran</th>
+                                    <th>Total Dibayar</th>
                                     <th>Mulai</th>
                                     <th>Status</th>
                                     <th>Alasan Ditolak</th>
@@ -100,6 +101,13 @@
                                         @else
                                             {{ isset($pinjem->mulai) && isset($pinjem->selesai) ? \Carbon\Carbon::parse($pinjem->mulai)->format('d-m-Y H:i') . ' - ' . \Carbon\Carbon::parse($pinjem->selesai)->format('d-m-Y H:i') : '-' }}
                                         @endif
+                                    </td>
+
+                                    {{-- Total Dibayar --}}
+                                    <td>
+                                        Rp {{ number_format($pinjem->cicilan->where('status', 'lunas')->sum('jumlah'), 0, ',', '.') }}
+                                        /
+                                        Rp {{ number_format($pinjem->jumlah + $pinjem->fee, 0, ',', '.') }}
                                     </td>
 
                                     <td>
@@ -152,7 +160,7 @@
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="10" class="text-center">Tidak ada data peminjaman</td>
+                                    <td colspan="11" class="text-center">Tidak ada data peminjaman</td>
                                 </tr>
                                 @endforelse
                             </tbody>
@@ -202,7 +210,7 @@
     <div class="footer-bottom">
         Copyright &copy; {{ date('Y') }} - Developed by <a href="#">Informatika FT UNTIRTA</a>
     </div>
-    <p class="rahasia">F A W, Zahra,Nabila,Grace, Irfan,Adji,Riswan</p>
+    <p class="rahasia">F A W, dkk</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

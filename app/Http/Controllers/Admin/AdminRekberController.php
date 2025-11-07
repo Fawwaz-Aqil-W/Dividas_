@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Rekber;
 use App\Models\Notifikasi;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class AdminRekberController extends Controller
@@ -69,5 +70,25 @@ class AdminRekberController extends Controller
 
         return response()->json(['message' => 'Dana berhasil dilepaskan ke penjual.']);
     }
-}
 
+    /**
+     * Mengirim notifikasi ke pembeli atau penjual.
+     */
+    public function sendNotification(Request $request, $id)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'pesan' => 'required|string|max:1000',
+        ]);
+
+        $rekber = Rekber::findOrFail($id);
+
+        Notifikasi::create([
+            'user_id' => $request->user_id,
+            'sender_id' => auth()->id(),
+            'pesan' => "Pesan dari Admin terkait transaksi Rekber #{$rekber->id}: " . $request->pesan,
+        ]);
+
+        return response()->json(['message' => 'Notifikasi berhasil dikirim.']);
+    }
+}

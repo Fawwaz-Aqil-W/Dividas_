@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\Notifikasi; 
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\User;
+
 
 
 
@@ -35,7 +37,7 @@ class PinjemController extends Controller
         $tenor = $validated['tenor_bulan'];
 
         // hitung fee platform: > 200.000 => 5% ; <= 200.000 => tetap 10.000
-        $fee = $jumlah > 200000 ? round(($jumlah * 0.05)/$tenor, 2) : 10000;
+        $fee = $jumlah > 200000 ? round(10000+($jumlah * 0.05/$tenor*3), 2) : 10000;
 
         $angsuran = round(($jumlah + $fee) / $tenor, 2);
 
@@ -106,32 +108,62 @@ class PinjemController extends Controller
         return back()->with('success', 'Pembayaran cicilan berhasil dikirim.');
     }
 
+    
     // endpoint untuk kalender: kembalikan jadwal cicilan (due dates)
     public function getCalendar()
-    {
-        $events = Cicilan::whereHas('pinjaman', function($q) {
-                $q->where('user_id', auth()->id())->whereIn('status', ['disetujui', 'pending']);
-            })
-            ->get()
-            ->map(function($c) {
-                return [
-                    'id' => $c->id, // ID Cicilan
+{
+    $events = Cicilan::whereHas('pinjaman', function($q) {
+            $q->where('user_id', auth()->id())->whereIn('status', ['disetujui', 'pending']);
+        })
+        ->with('pinjaman')  // Eager load biar gak N+1 query
+        ->get()
+        ->map(function($c) {
+            return [
+                'title' => 'Cicilan Rp ' . number_format($c->jumlah, 0, ',', '.'),
+                'start' => $c->jatuh_tempo->toDateString(),  // Format YYYY-MM-DD buat FullCalendar
+                'extendedProps' => [  // Pindah SEMUA custom data ke sini!
+                    'id' => $c->id,  // Ini kunci: ID cicilan buat upload
                     'pinjaman_id' => $c->pinjaman_id,
-                    'title' => 'Cicilan Rp ' . number_format($c->jumlah,0,',','.'),
-                    'start' => $c->jatuh_tempo,
-                    'cicilan_status' => $c->status, // Status cicilan: belum_dibayar, lunas
-                    'pinjaman_status' => $c->pinjaman->status, // Status pinjaman: pending, disetujui, ditolak
+                    'cicilan_status' => $c->status,
+                    'pinjaman_status' => $c->pinjaman->status,
                     'cicilan_jumlah' => $c->jumlah,
-                    'pinjaman_tujuan' => $c->pinjaman->tujuan,
-                ];
-            });
+                    'pinjaman_tujuan' => $c->pinjaman->tujuan ?? 'Tidak disebutkan',
+                ]
+            ];
+        });
 
-        return response()->json($events);
+    return response()->json($events);
+}
+    /**
+     * Generate PDF bukti pinjaman.
+     */
+    public function buktiPDF($id)
+    {
+        $pinjam = Pinjem::with('user')->findOrFail($id);
+
+        // Pastikan hanya user yang bersangkutan atau admin yang bisa akses
+        abort_if(auth()->id() != $pinjam->user_id && !auth()->user()->isAdmin(), 403);
+
+        $pdf = Pdf::loadView('pinjem.bukti_pdf', compact('pinjam'));
+        return $pdf->stream('bukti-pinjaman-'.$pinjam->id.'.pdf');
     }
-    
+
     public function uploadBuktiPembayaran(Request $request, $id)
     {
-        $cicilan = Cicilan::findOrFail($id);
+        // Validasi ID awal: Pastiin bukan undefined/kosong
+        if (!$id || !is_numeric($id)) {
+            \Log::error('Upload Bukti - ID invalid: ' . var_export($id, true));  // Log error detail
+            return response()->json(['message' => 'ID cicilan tidak valid atau hilang.'], 400);
+        }
+
+        // Log buat debug (hapus setelah test)
+        \Log::info('Upload Bukti - Cicilan ID dari route: ' . $id);
+
+        $cicilan = Cicilan::find($id);
+        if (!$cicilan) {
+            \Log::warning('Cicilan ID ' . $id . ' tidak ditemukan di DB.');
+            return response()->json(['message' => 'Cicilan dengan ID ' . $id . ' tidak ditemukan.'], 404);
+        }
 
         // Pastikan cicilan milik user yang login dan pinjaman sudah disetujui
         if ($cicilan->pinjaman->user_id !== auth()->id() || $cicilan->pinjaman->status !== 'disetujui') {
@@ -154,7 +186,7 @@ class PinjemController extends Controller
             'status' => 'menunggu_verifikasi', // Status baru: menunggu verifikasi admin
         ]);
 
-        // Notifikasi ke Admin
+        // Notifikasi ke Admin (asumsi User model punya is_admin field)
         $admins = User::where('is_admin', true)->get();
         foreach ($admins as $admin) {
             Notifikasi::create([
@@ -164,5 +196,5 @@ class PinjemController extends Controller
         }
 
         return response()->json(['message' => 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.'], 200);
-    }
+    }   
 }

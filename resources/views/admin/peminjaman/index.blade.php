@@ -18,6 +18,7 @@
                             <th>Fee</th>
                             <th>Tenor</th>
                             <th>Tujuan</th>
+                            <th>Total Dibayar</th>
                             <th>Tgl Pengajuan</th>
                             <th>Status</th>
                             <th>Aksi</th>
@@ -32,6 +33,11 @@
                             <td>Rp {{ number_format($pinjam->fee, 0, ',', '.') }}</td>
                             <td>{{ $pinjam->tenor_bulan }} bulan</td>
                             <td>{{ $pinjam->tujuan }}</td>
+                            <td>
+                                Rp {{ number_format($pinjam->cicilan->where('status', 'lunas')->sum('jumlah'), 0, ',', '.') }}
+                                /
+                                Rp {{ number_format($pinjam->jumlah + $pinjam->fee, 0, ',', '.') }}
+                            </td>
                             <td>{{ \Carbon\Carbon::parse($pinjam->created_at)->translatedFormat('d F Y H:i') }}</td>
                             <td>
                                 <span class="badge bg-{{ $pinjam->status_color ?? 'secondary' }}">
@@ -51,7 +57,15 @@
                                     <button class="btn btn-warning btn-sm cancel-btn" data-id="{{ $pinjam->id }}">
                                         <i class="fas fa-undo"></i> Batalkan
                                     </button>
+                                    @if($pinjam->status == 'disetujui' || $pinjam->status == 'selesai')
+                                        <a href="{{ route('pinjem.bukti', $pinjam->id) }}" target="_blank" class="btn btn-info btn-sm" title="Lihat Bukti PDF">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    @endif
                                 @endif
+                                <button class="btn btn-primary btn-sm send-message-btn" data-id="{{ $pinjam->id }}" title="Kirim Pesan">
+                                    <i class="fas fa-comment-dots"></i>
+                                </button>
                             </td>
                         </tr>
                         @endforeach
@@ -66,6 +80,8 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
     // Approve
     document.querySelectorAll('.approve-btn').forEach(btn => {
         btn.addEventListener('click', async function() {
@@ -75,8 +91,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const response = await fetch(`/admin/peminjaman/${id}/approve`, {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
                         }
                     });
                     const data = await response.json();
@@ -102,8 +118,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     const response = await fetch(`/admin/peminjaman/${id}/reject`, {
                         method: 'POST',
                         headers: {
+                            'Accept': 'application/json',
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            'X-CSRF-TOKEN': csrfToken
                         },
                         body: JSON.stringify({ reason: reason })
                     });
@@ -119,30 +136,41 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
-});
-// Cancel (batalkan ke pending)
-document.querySelectorAll('.cancel-btn').forEach(btn => {
-    btn.addEventListener('click', async function() {
-        if (confirm('Yakin ingin membatalkan status peminjaman ini menjadi pending?')) {
-            const id = this.dataset.id;
-            try {
-                const response = await fetch(`/admin/peminjaman/${id}/cancel`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    }
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    window.location.reload();
-                } else {
-                    alert(data.message || 'Gagal membatalkan peminjaman');
-                }
-            } catch (error) {
-                alert('Terjadi kesalahan saat membatalkan');
+
+    // Cancel (batalkan ke pending)
+    document.querySelectorAll('.cancel-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            if (confirm('Yakin ingin membatalkan status peminjaman ini menjadi pending?')) {
+                const id = this.dataset.id;
+                try {
+                    const response = await fetch(`/admin/peminjaman/${id}/cancel`, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }
+                    });
+                    if (response.ok) window.location.reload();
+                    else alert('Gagal membatalkan peminjaman');
+                } catch (error) { alert('Terjadi kesalahan saat membatalkan'); }
             }
-        }
+        });
+    });
+
+    // Kirim Pesan
+    document.querySelectorAll('.send-message-btn').forEach(btn => {
+        btn.addEventListener('click', async function() {
+            const pesan = prompt('Masukkan pesan yang ingin dikirim ke pengguna:');
+            if (pesan) {
+                const id = this.dataset.id;
+                try {
+                    const response = await fetch(`/admin/peminjaman/${id}/send-message`, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                        body: JSON.stringify({ pesan: pesan })
+                    });
+                    if (response.ok) alert('Pesan berhasil dikirim.');
+                    else alert('Gagal mengirim pesan.');
+                } catch (error) { alert('Terjadi kesalahan koneksi.'); }
+            }
+        });
     });
 });
 </script>

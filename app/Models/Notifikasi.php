@@ -12,6 +12,11 @@ class Notifikasi extends Model
     protected $fillable = [
         'user_id',
         'pesan',
+        'sender_id',
         'is_read',
     ];
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

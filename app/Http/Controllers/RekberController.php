@@ -100,8 +100,7 @@ class RekberController extends Controller
         foreach ($admins as $admin) {
             Notifikasi::create([
                 'user_id' => $admin->id,
-                'jenis' => 'rekber',
-                'pesan' => "Pembeli mengirim bukti pembayaran untuk transaksi #{$rekber->id}.",
+                'pesan' => "Pembeli mengirim bukti bayar untuk Rekber #{$rekber->id}. Klik untuk verifikasi.",
                 'data_notif' => ['rekber_id' => $rekber->id, 'sender_id' => auth()->id()],
                 'is_read' => false,
             ]);
@@ -124,8 +123,7 @@ class RekberController extends Controller
         foreach ($admins as $admin) {
             Notifikasi::create([
                 'user_id' => $admin->id,
-                'jenis' => 'rekber',
-                'pesan' => "Penjual mengirim bukti pengiriman untuk transaksi #{$rekber->id}.",
+                'pesan' => "Penjual mengirim bukti kirim untuk Rekber #{$rekber->id}. Klik untuk lihat.",
                 'data_notif' => ['rekber_id' => $rekber->id, 'sender_id' => auth()->id()],
                 'is_read' => false,
             ]);

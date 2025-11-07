@@ -138,21 +138,23 @@
                     const cicilanStatus = props.cicilan_status;
                     const pinjamanStatus = props.pinjaman_status;
 
-                    // Debug: Log start date dari FullCalendar (udah Date object)
-                    console.log('Event start (Date):', info.event.start);
+                    // Ambil tanggal langsung dari objek event FullCalendar, ini sudah berupa objek Date yang valid
+                    const eventStartDate = info.event.start;
+                    if (!eventStartDate) {
+                        console.error('Event start date is not available.');
+                        return;
+                    }
 
                     if (pinjamanStatus === 'disetujui' && (cicilanStatus === 'belum_dibayar' || cicilanStatus === 'menunggu_verifikasi')) {
                         cicilanIdInput.value = props.id;
                         cicilanJumlahDisplay.textContent = `Rp ${formatNumber(Math.round(props.cicilan_jumlah))}`;
                         
-                        // Gunakan info.event.start langsung (udah Date valid dari FullCalendar)
-                        const jatuhTempo = new Date(info.event.start); // Copy untuk modifikasi
+                        const jatuhTempo = new Date(eventStartDate); // Salin objek tanggal
                         const hariIni = new Date(); 
                         hariIni.setHours(0, 0, 0, 0);
                         jatuhTempo.setHours(0, 0, 0, 0);
 
                         const selisihHari = Math.round((jatuhTempo - hariIni) / (1000 * 60 * 60 * 24));
-
                         const formattedDate = jatuhTempo.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
 
                         let statusText = '';
@@ -169,8 +171,7 @@
                         uploadBuktiModal.show();
                     } else {
                         // Sama untuk alert: pake info.event.start
-                        const alertDate = new Date(info.event.start);
-                        const formattedAlertDate = alertDate.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+                        const formattedAlertDate = eventStartDate.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
                         alert(`Detail Cicilan:\nJumlah: Rp ${formatNumber(Math.round(props.cicilan_jumlah))}\nJatuh Tempo: ${formattedAlertDate}\nStatus Cicilan: ${cicilanStatus}\nStatus Pinjaman: ${pinjamanStatus}`);
                     }
                 }

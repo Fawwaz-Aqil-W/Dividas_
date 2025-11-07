@@ -43,6 +43,9 @@
                                 @else
                                     <button class="btn btn-sm btn-secondary" disabled>Tidak ada aksi</button>
                                 @endif
+                                <button class="btn btn-sm btn-info send-notif-btn" data-bs-toggle="modal" data-bs-target="#sendNotifModal"
+                                    data-trx-id="{{ $trx->id }}" data-pembeli-id="{{ $trx->pembeli_id }}" data-penjual-id="{{ $trx->penjual_id }}">
+                                    <i class="fas fa-comment-dots"></i> Kirim Notif</button>
                             </td>
                         </tr>
                         @empty
@@ -57,6 +60,37 @@
     </div>
 </div>
 @endsection
+
+<!-- Modal Kirim Notifikasi -->
+<div class="modal fade" id="sendNotifModal" tabindex="-1" aria-labelledby="sendNotifModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sendNotifModalLabel">Kirim Notifikasi Rekber</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formSendNotif">
+                <div class="modal-body">
+                    <input type="hidden" id="notif_trx_id">
+                    <div class="mb-3">
+                        <label for="notif_user_id" class="form-label">Kirim Ke</label>
+                        <select id="notif_user_id" class="form-select" required>
+                            {{-- Options will be added by JS --}}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notif_pesan" class="form-label">Pesan</label>
+                        <textarea id="notif_pesan" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Kirim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 @push('scripts')
 <script>
@@ -91,11 +125,48 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('.release-funds-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const url = `/admin/rekber/${btn.dataset.id}/release-funds`; // Anda perlu membuat route ini
+            const url = `/admin/rekber/${btn.dataset.id}/release-funds`;
             handleRekberAction(url, 'Anda yakin ingin melepaskan dana ke penjual?');
         });
+    });
+
+    // Logic untuk modal kirim notifikasi
+    const sendNotifModal = document.getElementById('sendNotifModal');
+    sendNotifModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const trxId = button.dataset.trxId;
+        const pembeliId = button.dataset.pembeliId;
+        const penjualId = button.dataset.penjualId;
+
+        document.getElementById('notif_trx_id').value = trxId;
+        const userSelect = document.getElementById('notif_user_id');
+        userSelect.innerHTML = `
+            <option value="${pembeliId}">Pembeli</option>
+            <option value="${penjualId}">Penjual</option>
+        `;
+    });
+
+    document.getElementById('formSendNotif').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const trxId = document.getElementById('notif_trx_id').value;
+        const userId = document.getElementById('notif_user_id').value;
+        const pesan = document.getElementById('notif_pesan').value;
+        const url = `/admin/rekber/${trxId}/send-notification`;
+
+        async function sendNotif() {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrfToken, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, pesan: pesan })
+                });
+                const data = await response.json();
+                alert(data.message);
+                if(response.ok) bootstrap.Modal.getInstance(sendNotifModal).hide();
+            } catch (error) { alert('Terjadi kesalahan koneksi.'); }
+        }
+        sendNotif();
     });
 });
 </script>
 @endpush
-
