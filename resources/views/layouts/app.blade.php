@@ -19,30 +19,22 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header text-white text-center py-3">
-        <div class="container">
-            <h1 class="header-title mb-0">Dividas</h1>
-            <p class="header-subtitle">@yield('header-subtitle', 'Sistem Monitoring peminjaman dan Rekber')</p>
-        </div>
-    </header>
-
+   
     <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm fixed-top">
         <div class="container">
             <a class="navbar-brand" href="{{ route('home') }}">
                 <div class="logo-container">
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo" class="logo-navbar">
+                    <img src="{{ asset('images/icon.png') }}" alt="Logo" class="logo-navbar">
                 </div>
             </a>
-            <span class="brand-text">Dividas</span>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto d-flex align-items-center">
+                <ul class="navbar-nav ms-auto d-flex align-items-center gap-2">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" 
                            href="{{ route('home') }}">Home</a>

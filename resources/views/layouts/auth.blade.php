@@ -13,15 +13,7 @@
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 </head>
 
-<body>
-    <!-- Header -->
-<header class="header text-white text-center py-3">
-    <div class="container">
-        <h1 class="mb-0">Dividas</h1>
-        <p class="lead">Sistem Monitoring peminjaman dan Rekber</p>
-    </div>
-</header>
-    
+<body>  
     @yield('content')
     
     <!-- Bootstrap JS -->

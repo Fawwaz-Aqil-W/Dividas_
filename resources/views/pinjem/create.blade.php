@@ -9,7 +9,7 @@
         <div class="col-md-8">
             <div class="card shadow-sm">
                 <div class="card-header custom-header">
-                    <h5 class="mb-0">Form Pengajuan Pinjaman</h5>
+                    <h5 class="mb-0 fw-bold fs-4 text-center">Form Pengajuan Pinjaman</h5>
                 </div>
                 <div class="card-body">
                     <form id="form-peminjaman" method="POST" action="{{ route('pinjem.store') }}">
@@ -88,7 +88,7 @@
         <div class="col-12">
             <div class="card shadow-sm">
                 <div class="card-header">
-                    <h5 class="mb-0">Jadwal Cicilan</h5>
+                    <h5 class="mb-0 fw-bold">Jadwal Cicilan</h5>
                 </div>
                 <div class="card-body">
                     <div id="calendar"></div>

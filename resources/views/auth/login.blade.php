@@ -35,7 +35,7 @@
 
         <div class="extra-links">
             <a href="{{ route('register') }}">Register</a> |
-            <a href="{{ route('password.request') }}">Lupa Password?</a>
+            <a href="{{ route('password.request') }}">Forget Password</a>
         </div>
     </div>
 </div>
